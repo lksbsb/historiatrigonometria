@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Historia de la Trigonometría</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: { 500: '#06b6d4', 700: '#0e7490', 900: '#164e63' }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="w-full max-w-3xl p-4">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+            
+            <div class="bg-cyan-900 p-6 text-white text-center relative">
+                <i data-lucide="scroll" class="w-12 h-12 mx-auto mb-2 text-cyan-400"></i>
+                <h1 class="text-2xl font-bold">Historia de la Trigonometría</h1>
+                <p class="text-cyan-200 mt-1">Descubre los orígenes de esta fascinante ciencia</p>
+                
+                <div class="absolute bottom-0 left-0 w-full h-1.5 bg-cyan-950">
+                    <div id="progress-bar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div id="quiz-screen" class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-bold text-cyan-700 bg-cyan-50 px-3 py-1 rounded-full">Pregunta 1 de 10</span>
+                    <span id="score-display" class="text-sm font-bold text-gray-500">Puntaje: 0</span>
+                </div>
+
+                <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed"></h2>
+
+                <div id="options-container" class="space-y-3">
+                    </div>
+
+                <div id="feedback-container" class="hidden mt-6 p-4 rounded-lg border">
+                    <div class="flex items-start gap-3">
+                        <i id="feedback-icon" data-lucide="info" class="w-6 h-6 mt-0.5"></i>
+                        <div>
+                            <h3 id="feedback-title" class="font-bold text-lg mb-1"></h3>
+                            <p id="feedback-text" class="text-gray-700 text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button id="next-btn" class="hidden bg-cyan-700 hover:bg-cyan-800 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow flex items-center gap-2">
+                        Siguiente <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-screen" class="hidden p-8 text-center fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-cyan-100 rounded-full mb-4">
+                    <i data-lucide="award" class="w-10 h-10 text-cyan-600"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">¡Cuestionario Completado!</h2>
+                <p class="text-lg text-gray-600 mb-6">Has finalizado tu viaje por la historia de la trigonometría.</p>
+                
+                <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200">
+                    <div class="text-4xl font-black text-cyan-700 mb-2" id="final-score">0/10</div>
+                    <p id="final-message" class="text-gray-600 font-medium"></p>
+                </div>
+
+                <button onclick="restartQuiz()" class="bg-cyan-900 hover:bg-cyan-800 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-lg inline-flex items-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i> Intentar de nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // Base de datos de preguntas
+        const questions = [
+            {
+                question: "¿A qué matemático y astrónomo griego se le considera el 'padre de la trigonometría' por haber compilado la primera tabla de cuerdas?",
+                options: ["Hiparco de Nicea", "Ptolomeo", "Pitágoras", "Euclides"],
+                answer: 0,
+                rationale: "Hiparco fue el primero en crear una tabla trigonométrica (de cuerdas) para resolver triángulos, sentando las bases prácticas de esta ciencia."
+            },
+            {
+                question: "¿Cuál fue la principal ciencia que motivó el desarrollo inicial de la trigonometría en la antigüedad?",
+                options: ["La agricultura", "La astronomía", "La arquitectura", "La navegación marítima"],
+                answer: 1,
+                rationale: "La necesidad de predecir posiciones planetarias y entender los movimientos de los astros impulsó el cálculo de distancias y ángulos en la esfera celeste."
+            },
+            {
+                question: "¿En qué civilización antigua se originó el sistema sexagesimal (base 60) que aún usamos para medir ángulos?",
+                options: ["Egipcia", "Romana", "Babilónica", "Maya"],
+                answer: 2,
+                rationale: "Los babilonios desarrollaron un avanzado sistema en base 60 en Mesopotamia, el cual los griegos adoptaron posteriormente para dividir el círculo en 360 grados."
+            },
+            {
+                question: "¿Qué famoso tratado astronómico de Claudio Ptolomeo fue la máxima autoridad en la materia durante más de mil años?",
+                options: ["Los Elementos", "De revolutionibus", "Almagesto", "Arithmetica"],
+                answer: 2,
+                rationale: "El Almagesto contenía una tabla de cuerdas muy precisa y detallaba el universo geocéntrico, dominando la ciencia hasta el Renacimiento."
+            },
+            {
+                question: "¿De qué cultura matemática proviene el concepto original de 'seno' (conocido inicialmente como media cuerda)?",
+                options: ["India", "China", "Romana", "Griega"],
+                answer: 0,
+                rationale: "Los matemáticos indios (como Aryabhata) pasaron de usar la cuerda completa de los griegos a la 'media cuerda', equivalente directo de nuestra función seno."
+            },
+            {
+                question: "¿Por qué razón se utiliza la palabra 'seno' (del latín sinus) en la trigonometría moderna?",
+                options: [
+                    "Por la forma de la curva gráfica.",
+                    "Por una mala traducción del árabe al latín.",
+                    "En honor a un matemático romano.",
+                    "Porque se analizaba el pecho humano."
+                ],
+                answer: 1,
+                rationale: "Al traducir textos árabes al latín, la palabra 'jiba' (sánscrito/árabe) se confundió con 'jaib' (pliegue, seno, bahía), originando el término latino 'sinus'."
+            },
+            {
+                question: "¿Qué matemático persa del siglo XIII independizó por primera vez a la trigonometría de la astronomía?",
+                options: ["Al-Juarismi", "Nasir al-Din al-Tusi", "Omar Khayyam", "Al-Battani"],
+                answer: 1,
+                rationale: "Al-Tusi escribió el 'Tratado sobre el cuadrilátero', la primera obra que expuso la trigonometría plana y esférica por sí misma."
+            },
+            {
+                question: "¿Qué matemático del Renacimiento escribió 'De triangulis omnimodis', popularizando la trigonometría en Europa?",
+                options: ["Nicolás Copérnico", "Galileo Galilei", "Regiomontano", "René Descartes"],
+                answer: 2,
+                rationale: "Johannes Müller von Königsberg, conocido como Regiomontano, consolidó y organizó el conocimiento trigonométrico en Europa en el siglo XV."
+            },
+            {
+                question: "Las funciones tangente y cotangente tienen sus raíces históricas en el estudio antiguo de:",
+                options: [
+                    "El flujo de los ríos.",
+                    "Las proporciones del cuerpo.",
+                    "Las órbitas de los planetas.",
+                    "Las sombras proyectadas por un gnomon."
+                ],
+                answer: 3,
+                rationale: "En las culturas islámica y china, medir las sombras proyectadas por una vara (gnomon) dio origen práctico al cálculo de la tangente y cotangente."
+            },
+            {
+                question: "¿Qué matemático del siglo XVIII popularizó las abreviaturas modernas (sen, cos, tan)?",
+                options: ["Isaac Newton", "Leonhard Euler", "Carl Friedrich Gauss", "Blaise Pascal"],
+                answer: 1,
+                rationale: "En 1748, Euler vinculó la trigonometría al análisis matemático general y estandarizó la notación que utilizamos en la actualidad."
+            }
+        ];
+
+        // Estado del Cuestionario
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Elementos del DOM
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const nextBtn = document.getElementById('next-btn');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+
+        // Inicializar Cuestionario
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizScreen.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            updateScore();
+            loadQuestion();
+        }
+
+        // Cargar Pregunta
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            // Actualizar UI
+            questionCounter.innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            questionText.innerText = q.question;
+            
+            // Ocultar feedback y botón siguiente
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            // Limpiar y crear opciones
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white text-gray-700 font-medium hover:border-cyan-400 hover:bg-cyan-50 focus:outline-none';
+                btn.innerText = option;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Manejar Selección de Respuesta
+        function selectAnswer(selectedIndex, selectedBtn) {
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const allBtns = optionsContainer.querySelectorAll('button');
+            
+            // Deshabilitar todos los botones
+            allBtns.forEach(btn => btn.disabled = true);
+
+            // Mostrar Feedback
+            feedbackContainer.classList.remove('hidden', 'bg-green-50', 'bg-red-50', 'border-green-200', 'border-red-200');
+            
+            if (isCorrect) {
+                score++;
+                updateScore();
+                selectedBtn.classList.add('correct');
+                
+                feedbackContainer.classList.add('bg-green-50', 'border-green-200');
+                feedbackTitle.innerText = "¡Correcto!";
+                feedbackTitle.className = "font-bold text-lg mb-1 text-green-800";
+                feedbackText.innerText = q.rationale;
+                feedbackIcon.setAttribute('data-lucide', 'check-circle');
+                feedbackIcon.classList.remove('text-red-600');
+                feedbackIcon.classList.add('text-green-600');
+            } else {
+                selectedBtn.classList.add('incorrect');
+                // Resaltar la correcta
+                allBtns[q.answer].classList.add('correct');
+                
+                feedbackContainer.classList.add('bg-red-50', 'border-red-200');
+                feedbackTitle.innerText = "Incorrecto";
+                feedbackTitle.className = "font-bold text-lg mb-1 text-red-800";
+                feedbackText.innerText = q.rationale;
+                feedbackIcon.setAttribute('data-lucide', 'x-circle');
+                feedbackIcon.classList.remove('text-green-600');
+                feedbackIcon.classList.add('text-red-600');
+            }
+            
+            lucide.createIcons(); // Actualizar el icono inyectado
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Avanzar Pregunta o Mostrar Resultados
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                // Pequeña animación de transición
+                optionsContainer.classList.remove('fade-in');
+                void optionsContainer.offsetWidth; // Trigger reflow
+                optionsContainer.classList.add('fade-in');
+                
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        // Mostrar Pantalla Final
+        function showResults() {
+            progressBar.style.width = '100%';
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            
+            let message = "";
+            if (score === 10) message = "¡Excelente! Eres un maestro de la historia matemática.";
+            else if (score >= 7) message = "¡Muy buen trabajo! Tienes sólidos conocimientos históricos.";
+            else if (score >= 4) message = "Buen intento. La historia de las matemáticas es compleja.";
+            else message = "Sigue repasando. ¡La historia de la trigonometría está llena de sorpresas!";
+            
+            document.getElementById('final-message').innerText = message;
+        }
+
+        // Actualizar UI del Score
+        function updateScore() {
+            scoreDisplay.innerText = `Puntaje: ${score}`;
+        }
+
+        // Reiniciar
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // Iniciar al cargar
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
